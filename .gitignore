@@ -30,3 +30,4 @@ package-lock.json
 *.njsproj
 *.sln
 *.sw?
+.ace-tool/

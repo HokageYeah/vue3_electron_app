@@ -33,6 +33,25 @@ app.whenReady().then(() => {
     event.sender.send('folderPathChange', result.filePaths)
     return result.filePaths
   })
+  // 选择“配置导出目录”
+  ipcMain.on('openConfigFolderDialog', async (event) => {
+    const result = await dialog.showOpenDialog({
+      properties: ['openDirectory']
+    })
+    event.sender.send('configFolderPathChange', result.filePaths)
+    return result.filePaths
+  })
+  // 选择“配置导入文件”，只允许选择 json 文件
+  ipcMain.on('openConfigJsonFileDialog', async (event) => {
+    const result = await dialog.showOpenDialog({
+      properties: ['openFile'],
+      filters: [
+        { name: 'JSON Files', extensions: ['json'] }
+      ]
+    })
+    event.sender.send('configJsonFilePathChange', result.filePaths)
+    return result.filePaths
+  })
   ipcMain.on('eventLog', async (event, message) => {
     event.sender.send('eventLogVueProcess', message)
   })

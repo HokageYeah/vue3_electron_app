@@ -18,13 +18,13 @@
             @open="handleOpen"
             @close="handleClose"
           >
-            <el-sub-menu v-for="(item, index) in routes" :key="item.path" :index="`${index + 1}`">
+            <el-sub-menu v-for="(item, index) in visibleRoutes" :key="item.path" :index="`${index + 1}`">
               <template #title>
                 <el-icon><Notebook /></el-icon>
                 <span>{{ item.meta?.title }}</span>
               </template>
               <RouterLink
-                v-for="subItem in item.children"
+                v-for="subItem in getVisibleChildren(item.children)"
                 :key="subItem.path"
                 :to="`${item.path === '/' ? item.path  : item.path+'/'}${subItem.path}`"
               >
@@ -92,9 +92,27 @@
 
 <script setup lang="ts">
 import { RouterLink, RouterView } from 'vue-router'
+import type { RouteRecordRaw } from 'vue-router'
 import { Notebook } from '@element-plus/icons-vue'
 const { routes } = useStore('permissionStore')
 console.log('routes', routes.value)
+
+// 菜单中需要隐藏的路由统一通过 meta.hidden 控制。
+// 这样像 hosts.ts 里这类“可访问但不想显示在左侧菜单”的页面，就可以只配路由，不出现在导航中。
+const visibleRoutes = computed(() => {
+  return routes.value
+    .filter((item: RouteRecordRaw) => !item.meta?.hidden)
+    .map((item: RouteRecordRaw) => ({
+      ...item,
+      children: getVisibleChildren(item.children)
+    }))
+    .filter((item: RouteRecordRaw) => item.children?.length)
+})
+
+// 子路由同样支持 hidden，避免父级显示时把不想展示的子菜单渲染出来。
+const getVisibleChildren = (children: RouteRecordRaw[] = []) => {
+  return children.filter((item: RouteRecordRaw) => !item.meta?.hidden)
+}
 
 const handleOpen = (key: string, keyPath: string[]) => {
   console.log(key, keyPath)
